@@ -16,6 +16,7 @@ interface State {
   isDownloading: boolean;
   downloadProgress: number;
   downloadingModel: string | null;
+  useDocuments: boolean;
 }
 
 interface Actions {
@@ -30,6 +31,7 @@ interface Actions {
   startDownload: (modelName: string) => void;
   stopDownload: () => void;
   setDownloadProgress: (progress: number) => void;
+  setUseDocuments: (useDocuments: boolean) => void;
 }
 
 const useChatStore = create<State & Actions>()(
@@ -42,7 +44,10 @@ const useChatStore = create<State & Actions>()(
       userName: "Anonymous",
       isDownloading: false,
       downloadProgress: 0,
-      downloadingModel: null, 
+      downloadingModel: null,
+      useDocuments: false,
+
+      setUseDocuments: (useDocuments) => set({ useDocuments }),
 
       setBase64Images: (base64Images) => set({ base64Images }),
       setUserName: (userName) => set({ userName }),
@@ -114,6 +119,7 @@ const useChatStore = create<State & Actions>()(
         currentChatId: state.currentChatId,
         selectedModel: state.selectedModel,
         userName: state.userName,
+        useDocuments: state.useDocuments,
       }),
     }
   )

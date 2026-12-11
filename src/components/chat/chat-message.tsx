@@ -15,6 +15,7 @@ import {
 import ButtonWithTooltip from "../button-with-tooltip";
 import { Button } from "../ui/button";
 import CodeDisplayBlock from "../code-display-block";
+import MessageSources from "./message-sources";
 
 export type ChatMessageProps = {
   message: Message;
@@ -152,6 +153,7 @@ function ChatMessage({ message, isLast, isLoading, reload }: ChatMessageProps) {
           {renderThinkingProcess()}
           {renderAttachments()}
           {renderContent()}
+          {message.role === "assistant" && <MessageSources annotations={message.annotations} />}
           {renderActionButtons()}
         </ChatBubbleMessage>
       </ChatBubble>

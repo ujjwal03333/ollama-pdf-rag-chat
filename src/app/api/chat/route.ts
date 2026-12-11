@@ -1,19 +1,21 @@
 import { createOllama } from 'ollama-ai-provider';
-import { streamText, convertToCoreMessages, CoreMessage, UserContent } from 'ai';
+import { streamText, convertToCoreMessages, UserContent, createDataStreamResponse } from 'ai';
+import { getEmbedder, ollamaUrl } from '@/lib/rag/config';
+import { getStore } from '@/lib/rag/store';
+import { buildContext } from '@/lib/rag/prompt';
 
-export const runtime = "edge";
+// Node runtime (was edge) so the chat route shares the local document index with uploads.
+export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
   // Destructure request data
-  const { messages, selectedModel, data } = await req.json();
+  const { messages, selectedModel, data, useDocuments } = await req.json();
 
-  const ollamaUrl = process.env.OLLAMA_URL;
+  const initialMessages = messages.slice(0, -1);
+  const currentMessage = messages[messages.length - 1];
 
-  const initialMessages = messages.slice(0, -1); 
-  const currentMessage = messages[messages.length - 1]; 
-
-  const ollama = createOllama({baseURL: ollamaUrl + "/api"});
+  const ollama = createOllama({ baseURL: ollamaUrl() + "/api" });
 
   // Build message content array directly
   const messageContent: UserContent = [{ type: 'text', text: currentMessage.content }];
@@ -24,14 +26,39 @@ export async function POST(req: Request) {
     messageContent.push({ type: 'image', image });
   });
 
-  // Stream text using the ollama model
-  const result = await streamText({
-    model: ollama(selectedModel),
-    messages: [
-      ...convertToCoreMessages(initialMessages),
-      { role: 'user', content: messageContent },
-    ],
-  });
+  const coreMessages = [
+    ...convertToCoreMessages(initialMessages),
+    { role: 'user' as const, content: messageContent },
+  ];
 
-  return result.toDataStreamResponse();
+  if (!useDocuments) {
+    const result = await streamText({ model: ollama(selectedModel), messages: coreMessages });
+    return result.toDataStreamResponse();
+  }
+
+  // Retrieval: hybrid search over uploaded documents, then answer with [n] citations.
+  const store = getStore();
+  const docs = await store.list();
+  let results;
+  try {
+    results = await store.search(currentMessage.content, getEmbedder(), { topK: 4 });
+  } catch (err) {
+    return Response.json({ error: (err as Error).message }, { status: 502 });
+  }
+  const { system, sources } = buildContext(results, new Map(docs.map((d) => [d.id, d.name])));
+
+  return createDataStreamResponse({
+    execute: async (stream) => {
+      stream.writeMessageAnnotation({ sources });
+      const result = streamText({
+        model: ollama(selectedModel),
+        system: results.length
+          ? system
+          : "No matching passages were found in the user's documents. Say so, then answer only if you are confident, and make clear it is not from their documents.",
+        messages: coreMessages,
+      });
+      result.mergeIntoDataStream(stream);
+    },
+    onError: (error) => (error instanceof Error ? error.message : "Stream failed"),
+  });
 }

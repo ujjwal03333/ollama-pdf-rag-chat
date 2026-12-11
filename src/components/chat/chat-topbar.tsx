@@ -20,6 +20,7 @@ import { CaretSortIcon, HamburgerMenuIcon } from "@radix-ui/react-icons";
 import { Sidebar } from "../sidebar";
 import { Message } from "ai/react";
 import { getSelectedModel } from "@/lib/model-helper";
+import DocumentsPanel from "./documents-panel";
 import useChatStore from "@/app/hooks/useChatStore";
 
 interface ChatTopbarProps {
@@ -118,6 +119,8 @@ export default function ChatTopbar({
           )}
         </PopoverContent>
       </Popover>
+
+      <DocumentsPanel disabled={isLoading} />
     </div>
   );
 }
