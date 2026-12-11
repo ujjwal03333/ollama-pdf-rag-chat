@@ -1,5 +1,5 @@
 {
-  "name": "nextjs-ollama-local-ai",
+  "name": "ollama-pdf-rag-chat",
   "version": "0.1.0",
   "private": true,
   "scripts": {
