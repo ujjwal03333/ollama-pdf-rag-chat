@@ -2,6 +2,12 @@
 
 Changes on top of upstream `jakobhoeg/nextjs-ollama-llm-ui` at `79c53f4`.
 
+## [0.1.1] - 2026-12-12
+### Changed
+- Package name is now `ollama-pdf-rag-chat` (lockfile updated).
+- Added a CI workflow: lint, typecheck, test and build on Node 20; `.nvmrc` pins Node 20.
+- `.example.env` documents the RAG settings, and the README copies it.
+
 ## [0.1.0] - 2026-12-12
 ### Added
 - Local document RAG: PDF/TXT/MD upload, per-page chunking, Ollama embeddings (`/api/embed`), an on-disk JSON index, and hybrid cosine + BM25 search with RRF.
