@@ -24,7 +24,7 @@ Chat with your own PDFs entirely on your machine. Upload a PDF, TXT or Markdown 
 ollama pull llama3.2           # or any chat model
 ollama pull nomic-embed-text   # embedding model (override with OLLAMA_EMBED_MODEL)
 npm install
-echo "OLLAMA_URL=http://127.0.0.1:11434" > .env
+cp .example.env .env            # set OLLAMA_URL if Ollama is not on localhost:11434
 npm run dev                    # http://localhost:3000, then click "Docs"
 npm test                       # vitest, offline
 npm run typecheck && npm run lint && npm run build
