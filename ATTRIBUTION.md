@@ -15,4 +15,4 @@ All commits after `79c53f4`:
 - Modified: `src/app/api/chat/route.ts` (document retrieval branch, Node runtime), `src/app/hooks/useChatStore.ts` (`useDocuments` flag), `src/components/chat/chat.tsx`, `chat-topbar.tsx`, `chat-message.tsx` (wiring), `tsconfig.json` (target ES2020), `package.json` (`unpdf`, `vitest`, scripts), `.gitignore` (`.data/`)
 - Docs: new `README.md`, `ATTRIBUTION.md`, `CHANGELOG.md`; the upstream README moved unedited to `UPSTREAM_README.md`
 
-Work on these changes was done with help from an AI coding assistant. I reviewed it, and the tests run without network access.
+Work on these changes was done with help from an AI coding assistant; the tests run without network access.
